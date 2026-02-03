@@ -32,11 +32,13 @@ src/
 **결정**: 프리뷰를 iframe 내부에서 렌더링
 
 **이유**:
+
 - CSS 격리: 편집 UI와 프리뷰 스타일이 충돌하지 않음
 - 독립적인 React 트리: 편집 UI와 프리뷰가 별도의 상태 관리
 - 실제 배포 환경과 유사한 렌더링 결과
 
 **트레이드오프**:
+
 - iframe ↔ 부모 간 통신 복잡도 증가
 - 디버깅이 다소 어려움
 
@@ -54,6 +56,7 @@ preview.initialize({
 ```
 
 **이유**:
+
 - Preview SDK가 특정 API 구조에 의존하지 않음
 - 소비자(consumer)가 자신의 백엔드에 맞게 구현 가능
 - 테스트 시 mock 함수 주입 용이
@@ -85,6 +88,7 @@ type Section = {
 ```
 
 **이유**:
+
 - 섹션은 아이템들의 컨테이너일 뿐, 콘텐츠 유형은 아이템이 결정
 - 레이아웃 옵션(정렬, 패딩, 컬럼, 배경색)은 모든 섹션에 공통 적용
 - 불필요한 타입 분기 제거로 코드 단순화
@@ -100,6 +104,7 @@ const products = transformSectionItem(data, 'product-card')
 ```
 
 **이유**:
+
 - 서버 API 스키마와 컴포넌트 Props 간의 매핑을 한 곳에서 관리
 - 타입 안전성: 타입 파라미터로 반환 타입 자동 추론
 - API 변경 시 영향 범위 최소화
@@ -120,11 +125,13 @@ switch (item.type) {
 ```
 
 **이유**:
+
 - 명시적인 컴포넌트 매핑 (registry 패턴 대비 가독성 우수)
 - 타입별 특수 처리 용이 (예: product-card는 transform 필요)
 - 번들 최적화: 사용하지 않는 컴포넌트는 tree-shaking 가능
 
 **트레이드오프**:
+
 - 새 아이템 타입 추가 시 switch문 수정 필요
 - 컴포넌트 수가 많아지면 switch문이 비대해질 수 있음
 
@@ -132,13 +139,13 @@ switch (item.type) {
 
 ### 잘 분리된 부분
 
-| 레이어 | 책임 | 파일 |
-|--------|------|------|
-| **Preview SDK** | iframe 생성, 상태 관리, 이벤트 발행 | `preview/index.tsx` |
-| **Page Renderer** | 페이지/섹션/아이템 렌더링 | `preview/PreviewPage.tsx` |
-| **Transform** | 서버 데이터 → Props 변환 | `components/transform.ts` |
-| **UI Components** | 순수 프레젠테이션 | `components/**/*.tsx` |
-| **Editor App** | 편집 UI, 사용자 인터랙션 | `App.tsx` |
+| 레이어            | 책임                                | 파일                      |
+| ----------------- | ----------------------------------- | ------------------------- |
+| **Preview SDK**   | iframe 생성, 상태 관리, 이벤트 발행 | `preview/index.tsx`       |
+| **Page Renderer** | 페이지/섹션/아이템 렌더링           | `preview/PreviewPage.tsx` |
+| **Transform**     | 서버 데이터 → Props 변환            | `components/transform.ts` |
+| **UI Components** | 순수 프레젠테이션                   | `components/**/*.tsx`     |
+| **Editor App**    | 편집 UI, 사용자 인터랙션            | `App.tsx`                 |
 
 ### 개선이 필요한 부분
 
@@ -159,41 +166,22 @@ switch (item.type) {
 ### 패키지 분리 전략
 
 ```
-@myorg/preview-core         # Preview SDK (iframe, 상태관리)
-@myorg/preview-components   # UI 컴포넌트 라이브러리
-@myorg/preview-transforms   # 서버 데이터 변환 유틸
+@myorg/homepage-preview      # Preview SDK (iframe, 상태관리)
+@myorg/homepage-components   # UI 컴포넌트 라이브러리
+@myorg/homepage-templates    # 홈페이지 템플릿
 ```
 
 ### 해결해야 할 과제
 
-#### 1. 컴포넌트 확장성
-
-현재 아이템 타입은 PreviewPage switch문에 하드코딩됨. 라이브러리화 시:
-
-```typescript
-// 소비자가 커스텀 렌더러 등록 가능하도록
-preview.registerItemRenderer('custom-widget', (item, data) => {
-  return <CustomWidget {...item.options} />
-})
-```
-
-#### 2. 스타일 커스터마이징
+#### 1. 스타일 커스터마이징
 
 현재 Tailwind CSS에 의존. 라이브러리 사용자가:
+
 - 자체 디자인 시스템 적용
 - CSS 변수로 테마 커스터마이징
 - 스타일 오버라이드
 
-#### 3. Transform 함수 확장
-
-```typescript
-// 소비자가 자체 transform 등록
-preview.registerTransform('custom-item', (serverData) => {
-  return { /* props */ }
-})
-```
-
-#### 4. 타입 안전성 강화
+#### 2. 타입 안전성 강화
 
 ```typescript
 // 아이템 타입별 옵션 타입 정의
@@ -240,5 +228,4 @@ pnpm format       # 코드 포맷팅
 2. **옵션 타입 강화**: 아이템별 옵션 타입 정의
 3. **드래그 앤 드롭**: 섹션/아이템 순서 변경 UI
 4. **Undo/Redo**: 편집 히스토리 관리
-5. **실시간 협업**: 멀티 유저 편집 지원
-6. **반응형 프리뷰**: 모바일/태블릿/데스크톱 뷰포트 전환
+5. **반응형 프리뷰**: 모바일/태블릿/데스크톱 뷰포트 전환
